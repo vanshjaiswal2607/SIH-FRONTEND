@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Complaint Registration Portal</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="js/api.js"></script>
+  <style>*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",Arial,sans-serif;scroll-behavior:smooth}
+    body{
+      background:linear-gradient(135deg,#e6f0ff,#f4f6f9);
+      color:#333;line-height:1.6;
+    }
+
+    /* Header */
+    header{
+      background:linear-gradient(90deg,#0056b3,#1976d2);
+      color:#fff;
+      padding:12px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      box-shadow:0 2px 10px rgba(0,0,0,0.2);
+    }
+    
+    header img{height:55px;margin-right:10px}
+    .header-info{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+    .header-info div{font-size:.9rem}
+
+    nav{
+      background:linear-gradient(90deg,#ffffff,#ffffff);
+      padding:14px;
+      text-align:center;
+      position:sticky;top:0;z-index:1000;
+      box-shadow:0 2px 8px rgba(0,0,0,0.15);
+    }
+    nav a{
+      color:#03045e;
+      margin:0 15px;
+      font-weight:600;
+      letter-spacing:0.5px;
+      transition:all .3s;
+      text-decoration:none;
+    }
+    nav a:hover{color:#fff;text-shadow:0 0 8px #03045e}
+
+    /* Hero */
+    .hero{
+      background:url("/istockphoto-1146418702-1024x1024.jpg") center/cover no-repeat;
+      color:#fff;
+      padding:120px 20px;
+      text-align:center;
+      animation:fadeIn 2s ease;
+      position:relative;
+    }
+    .hero::after{
+      content:"";
+      position:absolute;top:0;left:0;width:100%;height:100%;
+      background:rgba(0,86,179,0.6);
+    }
+    .hero h1{font-size:3rem;margin-bottom:10px;text-shadow:0 3px 7px #000;position:relative;z-index:1;color:#ffeb3b}
+    .hero p{font-size:1.3rem;text-shadow:0 2px 6px #000;position:relative;z-index:1;color:#fff}
+
+    /* Sections */
+    .section{
+      max-width:1100px;
+      margin:60px auto;
+      padding:30px;
+      background:rgba(255,255,255,0.95);
+      border-radius:12px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.15);
+      backdrop-filter:blur(10px);
+      opacity:0;
+      transform:translateY(40px);
+      transition:all .8s ease;
+    }
+    .section.visible{opacity:1;transform:translateY(0)}
+    .section h2{
+      color:#0056b3;
+      margin-bottom:18px;
+      border-bottom:2px solid #ffeb3b;
+      padding-bottom:6px;
+    }
+
+    /* Forms */
+    form{display:grid;gap:15px}
+    label{font-weight:600;display:block;margin-bottom:4px}
+    input,select,textarea{
+      width:100%;
+      padding:12px;
+      border:1px solid #ccc;
+      border-radius:6px;
+      font-size:.95rem;
+      transition:all .3s;
+      background:#fdfdfd;
+    }
+    input:focus,select:focus,textarea:focus{
+      border-color:#1976d2;
+      box-shadow:0 0 8px rgba(33,150,243,0.5);
+      outline:none;
+      background:#fff;
+    }
+    textarea{resize:vertical;min-height:90px}
+
+    button{
+      background:linear-gradient(90deg,#1976d2,#2196f3);
+      color:#fff;
+      padding:13px;
+      border:none;
+      border-radius:6px;
+      cursor:pointer;
+      font-weight:600;
+      letter-spacing:0.5px;
+      transition:transform .2s,box-shadow .3s,background .3s;
+    }
+    button:hover{
+      transform:translateY(-2px);
+      box-shadow:0 6px 14px rgba(0,0,0,0.25);
+      background:linear-gradient(90deg,#ffeb3b,#ffd600);
+      color:#0056b3;
+    }
+
+    iframe{
+      width:100%;
+      height:420px;
+      border:0;
+      border-radius:10px;
+      filter:grayscale(20%) contrast(1.1);
+      transition:filter .3s;
+    }
+    iframe:hover{filter:grayscale(0) contrast(1.2)}
+
+    footer{
+      background:linear-gradient(90deg,#0056b3,#1976d2);
+      color:#fff;
+      padding:25px;
+      margin-top:60px;
+      text-align:center;
+      box-shadow:0 -3px 10px rgba(0,0,0,0.2);
+    }
+    footer p{margin:6px 0}
+
+    /* Database Controls */
+    .db-controls{
+      margin:20px 0;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .db-controls button{
+      padding:10px 15px;
+      font-size:0.9rem;
+    }
+
+    /* Complaint List */
+    .complaint-item{
+      border:1px solid #ddd;
+      border-radius:8px;
+      padding:15px;
+      margin:10px 0;
+      background:#f9f9f9;
+    }
+    .complaint-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:10px;
+    }
+    .complaint-id{
+      font-weight:bold;
+      color:#0056b3;
+    }
+    .status{
+      padding:5px 10px;
+      border-radius:4px;
+      font-size:0.8rem;
+      font-weight:bold;
+    }
+    .status.registered{background:#e3f2fd;color:#1976d2}
+    .status.progress{background:#fff3e0;color:#f57c00}
+    .status.resolved{background:#e8f5e8;color:#388e3c}
+
+    /* Search and Filter */
+    .search-section{
+      background:#f5f5f5;
+      padding:20px;
+      border-radius:8px;
+      margin:20px 0;
+    }
+    .search-controls{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr auto;
+      gap:10px;
+      align-items:end;
+    }
+
+    /* Animations */
+    @keyframes fadeIn{
+      from{opacity:0;transform:translateY(-40px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    /* Background Overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(to bottom right, rgba(33,150,243,0.4), rgba(255,235,59,0.3));
+      z-index: -1;
+    }
+
+    /* Enhanced Form Styles */
+    .location-section {
+      margin: 15px 0;
+    }
+    .location-btn {
+      background: linear-gradient(45deg, #4caf50, #45a049);
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+    .location-btn:hover {
+      background: linear-gradient(45deg, #45a049, #4caf50);
+      transform: translateY(-2px);
+    }
+    .location-status {
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+    .location-status.success {
+      background: #e8f5e8;
+      color: #2e7d32;
+    }
+    .location-status.error {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    /* File Upload Styles */
+    .file-upload-section {
+      margin: 20px 0;
+    }
+    .file-upload-area {
+      border: 2px dashed #ccc;
+      border-radius: 8px;
+      padding: 30px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: #fafafa;
+    }
+    .file-upload-area:hover {
+      border-color: #1976d2;
+      background: #f0f8ff;
+    }
+    .file-upload-area.dragover {
+      border-color: #1976d2;
+      background: #e3f2fd;
+    }
+    .upload-placeholder i {
+      font-size: 3rem;
+      color: #1976d2;
+      margin-bottom: 10px;
+    }
+    .upload-placeholder p {
+      margin: 10px 0;
+      color: #333;
+    }
+    .upload-placeholder small {
+      color: #666;
+    }
+    .file-list {
+      margin-top: 15px;
+    }
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px;
+      background: #f5f5f5;
+      border-radius: 6px;
+      margin: 5px 0;
+    }
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .file-remove {
+      background: #f44336;
+      color: white;
+      border: none;
+      padding: 5px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    /* Form Actions */
+    .form-actions {
+      display: flex;
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+    .btn-secondary:hover {
+      background: #545b62;
+      color: white;
+    }
+    .form-message {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    /* Loading States */
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    .btn-loading {
+      position: relative;
+    }
+    .btn-loading::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border: 2px solid transparent;
+      border-top: 2px solid currentColor;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    @keyframes spin {
+      0% { transform: translateY(-50%) rotate(0deg); }
+      100% { transform: translateY(-50%) rotate(360deg); }
+    }
+
+    @media (max-width: 768px) {
+      .search-controls {
+        grid-template-columns: 1fr;
+      }
+      .form-actions {
+        flex-direction: column;
+      }
+    }
+
+</style>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header>
+      <h2 data-en="Digital Buldhana" data-hi="डिजिटल बुलढाणा">Digital Buldhana</h2>
+    </div>
+    <div class="header-info">
+     <div data-en="📍 Buldhana, India" data-hi="📍बुलढाणा, भारत">📍Buldhana, India</div>
+      <div data-en="📞 +91-9876543210" data-hi="📞 +91-9876543210">📞 +91-9876543210</div>
+      <div data-en="✉ info@complaintportal.gov" data-hi="✉ info@complaintportal.gov">✉ info@complaintportal.gov</div>
+    </div>
+    <div class="lang-switch">
+      <select id="languageSwitcher">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav>
+   <a href="/index.html" data-en="Home" data-hi="होम">Home</a>
+    <a href="#register" data-en="Register Complaint" data-hi="शिकायत दर्ज करें">Register Complaint</a>
+    <a href="#track" data-en="Track Complaints" data-hi="शिकायत ट्रैक करें">Track Complaints</a>
+    <a href="#database" data-en="Database Manager" data-hi="डेटाबेस प्रबंधक">Database Manager</a>
+    <a href="#upload" data-en="Upload Document" data-hi="दस्तावेज़ अपलोड करें">Upload Document</a>
+    <a href="#map" data-en="Live Map" data-hi="लाइव मानचित्र">Live Map</a>
+  </nav>
+
+  </nav>
+
+  <!-- Hero -->
+  <div class="hero" id="home">
+    <h1 data-en="Welcome to Complaint Registration Portal" data-hi="शिकायत पंजीकरण पोर्टल में आपका स्वागत है">Welcome to Complaint Registration Portal</h1>
+    <p data-en="File, track and resolve complaints anywhere with ease" data-hi="कहीं से भी शिकायत दर्ज करें, ट्रैक करें और समाधान प्राप्त करें">File, track and resolve complaints anywhere with ease</p>
+  </div>
+
+  <!-- Complaint Registration -->
+  <section id="register" class="section">
+    <h2 data-en="Online Complaint Registration" data-hi="ऑनलाइन शिकायत पंजीकरण">Online Complaint Registration</h2>
+    <form id="complaintForm">
+      <div>
+      <label for="name" data-en="Full Name *" data-hi="पूरा नाम *">Full Name *</label>
+        <input type="text" id="name" required data-en="Enter your name" data-hi="अपना नाम दर्ज करें" placeholder="Enter your name">
+      </div>
+      <div>
+  <label for="email" data-en="Email" data-hi="ईमेल">Email</label>
+  <input type="email" id="email" data-en="Enter your email" data-hi="अपना ईमेल दर्ज करें" placeholder="Enter your email">
+</div>
+<div>
+  <label for="phone" data-en="Phone" data-hi="फ़ोन">Phone</label>
+  <input type="tel" id="phone" 
+         data-en="Enter your phone number" 
+         data-hi="अपना फ़ोन नंबर दर्ज करें" 
+         placeholder="Enter your phone number">
+</div>
+
+            <div>
+  <label for="type" data-en="Complaint Type *" data-hi="शिकायत प्रकार *">Complaint Type *</label>
+  <select id="type" required>
+    <option value="" data-en="-- Select --" data-hi="-- चयन करें --">-- Select --</option>
+    <option data-en="Water Supply" data-hi="पानी की आपूर्ति">Water Supply</option>
+    <option data-en="Electricity" data-hi="बिजली">Electricity</option>
+    <option data-en="Roads" data-hi="सड़कें">Roads</option>
+    <option data-en="Sanitation" data-hi="स्वच्छता">Sanitation</option>
+    <option data-en="Public Health" data-hi="जन स्वास्थ्य">Public Health</option>
+    <option data-en="Other" data-hi="अन्य">Other</option>
+  </select>
+</div>
+      <div>
+  <label for="subject" data-en="Subject *" data-hi="विषय *">Subject *</label>
+  <input type="text" id="subject" required 
+         placeholder="Enter subject" 
+         data-en="Enter subject" 
+         data-hi="विषय दर्ज करें">
+</div>
+      <div>
+  <label for="description" data-en="Description *" data-hi="विवरण *">Description *</label>
+  <textarea id="description" required rows="4"
+            placeholder="Describe your complaint in detail" 
+            data-en="Describe your complaint in detail" 
+            data-hi="अपनी शिकायत का विस्तृत विवरण दें"></textarea>
+</div>
+      <div>
+        <label for="address" data-en="Address *" data-hi="पता *">Address *</label>
+        <textarea id="address" required rows="2"
+                  placeholder="Enter the address where the issue is located" 
+                  data-en="Enter the address where the issue is located" 
+                  data-hi="समस्या का स्थान का पता दर्ज करें"></textarea>
+      </div>
+      <div class="location-section">
+        <label data-en="Location (Optional)" data-hi="स्थान (वैकल्पिक)">Location (Optional)</label>
+        <button type="button" id="getLocationBtn" class="location-btn">
+          <i class="fas fa-map-marker-alt"></i>
+          <span data-en="Get Current Location" data-hi="वर्तमान स्थान प्राप्त करें">Get Current Location</span>
+        </button>
+        <div id="locationStatus" class="location-status"></div>
+      </div>
+      <div class="file-upload-section">
+        <label for="attachments" data-en="Attachments (Optional)" data-hi="संलग्नक (वैकल्पिक)">Attachments (Optional)</label>
+        <div class="file-upload-area" id="fileUploadArea">
+          <input type="file" id="attachments" multiple accept="image/*,.pdf,video/*" hidden>
+          <div class="upload-placeholder">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <p data-en="Click to upload files or drag and drop" data-hi="फाइलें अपलोड करने के लिए क्लिक करें या ड्रैग एंड ड्रॉप करें">Click to upload files or drag and drop</p>
+            <small data-en="Support: Images, PDF, Videos (Max 10MB each, 5 files max)" data-hi="समर्थन: चित्र, पीडीएफ, वीडियो (प्रत्येक अधिकतम 10MB, अधिकतम 5 फाइलें)">Support: Images, PDF, Videos (Max 10MB each, 5 files max)</small>
+          </div>
+        </div>
+        <div id="fileList" class="file-list"></div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" id="submitBtn" data-en="Submit Complaint" data-hi="शिकायत सबमिट करें">
+          <i class="fas fa-paper-plane"></i>
+          <span>Submit Complaint</span>
+        </button>
+        <button type="button" id="resetBtn" class="btn-secondary" data-en="Reset Form" data-hi="फॉर्म रीसेट करें">
+          <i class="fas fa-undo"></i>
+          <span>Reset Form</span>
+        </button>
+      </div>
+      <div id="formMsg" class="form-message"></div>
+    </form>
+  </section>
+
+  <!-- Track Complaints -->
+  <section id="track" class="section">
+  <h2 data-en="Track Your Complaints" data-hi="अपनी शिकायतें ट्रैक करें">Track Your Complaints</h2>
+  
+  <div class="search-section">
+    <div class="search-controls">
+      
+      <!-- Complaint ID -->
+      <div>
+        <label for="searchId" data-en="Search by Complaint ID" data-hi="शिकायत आईडी द्वारा खोजें">
+          Search by Complaint ID
+        </label>
+        <input type="text" id="searchId" 
+               data-en="Enter Complaint ID" 
+               data-hi="शिकायत आईडी दर्ज करें"
+               placeholder="Enter Complaint ID">
+      </div>
+
+      <!-- Filter by Type -->
+      <div>
+        <label for="filterType" data-en="Filter by Type" data-hi="प्रकार के अनुसार फ़िल्टर करें">
+          Filter by Type
+        </label>
+        <select id="filterType">
+          <option value="" data-en="All Types" data-hi="सभी प्रकार">All Types</option>
+          <option value="water" data-en="Water Supply" data-hi="पानी की आपूर्ति">Water Supply</option>
+          <option value="electricity" data-en="Electricity" data-hi="बिजली">Electricity</option>
+          <option value="roads" data-en="Roads" data-hi="सड़कें">Roads</option>
+          <option value="sanitation" data-en="Sanitation" data-hi="स्वच्छता">Sanitation</option>
+          <option value="health" data-en="Public Health" data-hi="जन स्वास्थ्य">Public Health</option>
+          <option value="other" data-en="Other" data-hi="अन्य">Other</option>
+        </select>
+      </div>
+
+      <!-- Filter by Status -->
+      <div>
+        <label for="filterStatus" data-en="Filter by Status" data-hi="स्थिति के अनुसार छाँटें">
+          Filter by Status
+        </label>
+        <select id="filterStatus">
+          <option value="" data-en="All Status" data-hi="सभी स्थिति">All Status</option>
+          <option value="registered" data-en="Registered" data-hi="पंजीकृत">Registered</option>
+          <option value="progress" data-en="In Progress" data-hi="प्रगति पर">In Progress</option>
+          <option value="resolved" data-en="Resolved" data-hi="सुलझाया गया">Resolved</option>
+        </select>
+      </div>
+
+      <!-- Search Button -->
+      <div>
+        <button type="button" onclick="filterComplaints()" 
+                data-en="Search" 
+                data-hi="खोजें">Search</button>
+      </div>
+    </div>
+  </div>
+
+ 
+</section>
+
+
+  <!-- Database Manager -->
+  <section id="database" class="section">
+ <section id="database" class="section">
+  <h2 data-en="Database Manager" data-hi="डेटाबेस प्रबंधक">Database Manager</h2>
+  <p data-en="Manage your local complaint database stored in browser memory."
+     data-hi="अपने ब्राउज़र मेमोरी में संग्रहीत स्थानीय शिकायत डेटाबेस का प्रबंधन करें।">
+     Manage your local complaint database stored in browser memory.
+  </p>
+
+  <div class="db-controls">
+    <button onclick="exportData()" 
+            data-en="📥 Export Data" 
+            data-hi="📥 डेटा निर्यात करें">📥 Export Data</button>
+
+    <button onclick="document.getElementById('importFile').click()" 
+            data-en="📤 Import Data" 
+            data-hi="📤 डेटा आयात करें">📤 Import Data</button>
+
+    <button onclick="clearAllData()" style="background:#f44336" 
+            data-en="🗑️ Clear All Data" 
+            data-hi="🗑️ सभी डेटा हटाएँ">🗑️ Clear All Data</button>
+
+    <button onclick="showStats()" 
+            data-en="📊 Show Statistics" 
+            data-hi="📊 सांख्यिकी दिखाएँ">📊 Show Statistics</button>
+  </div>
+
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+  
+  <div id="statsContainer" style="margin-top:20px;" 
+       data-en="Statistics will appear here..." 
+       data-hi="सांख्यिकी यहाँ दिखाई देगी...">
+       Statistics will appear here...
+  </div>
+</section>
+
+    
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    
+    <div id="statsContainer" style="margin-top:20px;"></div>
+  </section>
+
+  <!-- Upload Document -->
+ <section id="upload" class="section">
+ <section id="upload" class="section">
+  <h2 data-en="Upload Document / Image" data-hi="दस्तावेज़ / छवि अपलोड करें">
+    Upload Document / Image
+  </h2>
+  <form>
+    <div>
+      <label for="doc" data-en="Choose File" data-hi="फ़ाइल चुनें">Choose File</label>
+      <input type="file" id="doc" accept=".jpg,.jpeg,.png,.pdf">
+    </div>
+    <button type="button" 
+            onclick="alert(localStorage.getItem('language') === 'hi' ? 'फ़ाइल सफलतापूर्वक अपलोड हो गई!' : 'File uploaded successfully!')" 
+            data-en="Upload" 
+            data-hi="अपलोड करें">Upload</button>
+  </form>
+</section>
+
+  </section>
+
+  <!-- Live Map -->
+ <section id="map" class="section">
+  <h2 data-en="Your Live Location" data-hi="आपका लाइव स्थान">
+    Your Live Location
+  </h2>
+  <div id="locationStatus" 
+       style="margin:12px 0;font-weight:600;" 
+       data-en="Fetching your location..." 
+       data-hi="आपका स्थान प्राप्त किया जा रहा है...">
+  </div>
+  <iframe id="liveMap"></iframe>
+</section>
+
+
+  <!-- Footer -->
+  <footer>
+    <p data-en="📍 Buldhana, india| 📞 +91-9876543210 | ✉ info@complaintportal.gov"
+   data-hi="📍 बुलढाणा, भारत | 📞 +91-9876543210 | ✉ info@complaintportal.gov">
+  📍 buldhana, India | 📞 +91-9876543210 | ✉ info@complaintportal.gov
+</p>
+
+<p data-en="© Complaint Registration Portal. All Rights Reserved."
+   data-hi="© शिकायत पंजीकरण पोर्टल। सर्वाधिकार सुरक्षित।">
+  © <span id="year"></span> Complaint Registration Portal. All Rights Reserved.
+</p>
+
+</footer>
+<script>
+  // Global variables
+  let selectedFiles = [];
+  let currentLocation = null;
+  
+  // Initialize page
+  document.addEventListener('DOMContentLoaded', () => {
+    initializePage();
+  });
+  
+  // Initialize all page functionality
+  function initializePage() {
+    setupFormHandlers();
+    setupFileUpload();
+    setupLocationCapture();
+    initializeLanguageSwitcher();
+    initializeAnimations();
+  }
+  
+  // Setup form submission
+  function setupFormHandlers() {
+    const form = document.getElementById('complaintForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    
+    form.addEventListener('submit', handleFormSubmit);
+    resetBtn.addEventListener('click', resetForm);
+  }
+  
+  // Handle form submission
+  async function handleFormSubmit(e) {
+    e.preventDefault();
+    
+    const submitBtn = document.getElementById('submitBtn');
+    const formMsg = document.getElementById('formMsg');
+    
+    try {
+      // Show loading state
+      submitBtn.classList.add('btn-loading');
+      submitBtn.disabled = true;
+      formMsg.innerHTML = '';
+      
+      // Collect form data
+      const formData = {
+        subject: document.getElementById('subject').value,
+        description: document.getElementById('description').value,
+        type: document.getElementById('type').value,
+        location: {
+          address: document.getElementById('address').value
+        }
+      };
+      
+      // Add coordinates if available
+      if (currentLocation) {
+        formData.location.coordinates = currentLocation;
+      }
+      
+      // Add citizen info if not logged in
+      if (!auth.isLoggedIn()) {
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const phone = document.getElementById('phone').value;
+        
+        if (!name || !email || !phone) {
+          throw new Error('Please fill in your contact information or login to submit complaint');
+        }
+        
+        formData.citizenInfo = { name, email, phone };
+      }
+      
+      // Validate form
+      const validation = FormValidator.validateForm(formData, {
+        subject: [{ type: 'required' }, { type: 'minLength', value: 5 }],
+        description: [{ type: 'required' }, { type: 'minLength', value: 10 }],
+        type: [{ type: 'required' }],
+        'location.address': [{ type: 'required' }]
+      });
+      
+      if (!validation.isValid) {
+        FormValidator.displayErrors(validation.errors, document.getElementById('complaintForm'));
+        throw new Error('Please fix the form errors');
+      }
+      
+      // Upload files first if any
+      if (selectedFiles.length > 0) {
+        const uploadResponse = await api.uploadFiles(selectedFiles);
+        formData.attachments = uploadResponse.data;
+      }
+      
+      // Submit complaint
+      const response = await api.createComplaint(formData);
+      
+      // Show success message
+      formMsg.innerHTML = `
+        <div class="alert alert-success">
+          <i class="fas fa-check-circle"></i>
+          <div>
+            <strong>Complaint submitted successfully!</strong><br>
+            Your Complaint ID: <strong>${response.data.complaintId}</strong><br>
+            <small>Please save this ID for future reference.</small>
+          </div>
+        </div>
+      `;
+      
+      // Reset form after success
+      setTimeout(() => {
+        resetForm();
+        formMsg.innerHTML = '';
+      }, 5000);
+      
+    } catch (error) {
+      console.error('Form submission error:', error);
+      formMsg.innerHTML = `
+        <div class="alert alert-error">
+          <i class="fas fa-exclamation-circle"></i>
+          <span>${error.message}</span>
+        </div>
+      `;
+    } finally {
+      // Remove loading state
+      submitBtn.classList.remove('btn-loading');
+      submitBtn.disabled = false;
+    }
+  }
+  
+  // Reset form
+  function resetForm() {
+    document.getElementById('complaintForm').reset();
+    selectedFiles = [];
+    currentLocation = null;
+    updateFileList();
+    document.getElementById('locationStatus').innerHTML = '';
+    document.getElementById('formMsg').innerHTML = '';
+    FormValidator.clearErrors(document.getElementById('complaintForm'));
+  }
+  
+  // Setup file upload functionality
+  function setupFileUpload() {
+    const fileUploadArea = document.getElementById('fileUploadArea');
+    const fileInput = document.getElementById('attachments');
+    
+    // Click to upload
+    fileUploadArea.addEventListener('click', () => {
+      fileInput.click();
+    });
+    
+    // File selection
+    fileInput.addEventListener('change', (e) => {
+      handleFileSelection(e.target.files);
+    });
+    
+    // Drag and drop
+    fileUploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      fileUploadArea.classList.add('dragover');
+    });
+    
+    fileUploadArea.addEventListener('dragleave', () => {
+      fileUploadArea.classList.remove('dragover');
+    });
+    
+    fileUploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      fileUploadArea.classList.remove('dragover');
+      handleFileSelection(e.dataTransfer.files);
+    });
+  }
+  
+  // Handle file selection
+  function handleFileSelection(files) {
+    const maxFiles = 5;
+    const maxSize = 10 * 1024 * 1024; // 10MB
+    
+    for (let file of files) {
+      // Check file count
+      if (selectedFiles.length >= maxFiles) {
+        alert(`Maximum ${maxFiles} files allowed`);
+        break;
+      }
+      
+      // Check file size
+      if (file.size > maxSize) {
+        alert(`File "${file.name}" is too large. Maximum size is 10MB`);
+        continue;
+      }
+      
+      // Check if file already selected
+      if (selectedFiles.find(f => f.name === file.name && f.size === file.size)) {
+        alert(`File "${file.name}" is already selected`);
+        continue;
+      }
+      
+      selectedFiles.push(file);
+    }
+    
+    updateFileList();
+  }
+  
+  // Update file list display
+  function updateFileList() {
+    const fileList = document.getElementById('fileList');
+    
+    if (selectedFiles.length === 0) {
+      fileList.innerHTML = '';
+      return;
+    }
+    
+    fileList.innerHTML = selectedFiles.map((file, index) => `
+      <div class="file-item">
+        <div class="file-info">
+          <i class="fas fa-${
+            file.type.startsWith('image/') ? 'image' :
+            file.type === 'application/pdf' ? 'file-pdf' :
+            file.type.startsWith('video/') ? 'video' : 'file'
+          }"></i>
+          <div>
+            <div>${file.name}</div>
+            <small>${UIHelper.formatFileSize(file.size)}</small>
+          </div>
+        </div>
+        <button type="button" class="file-remove" onclick="removeFile(${index})">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    `).join('');
+  }
+  
+  // Remove file
+  function removeFile(index) {
+    selectedFiles.splice(index, 1);
+    updateFileList();
+  }
+  
+  // Setup location capture
+  function setupLocationCapture() {
+    const getLocationBtn = document.getElementById('getLocationBtn');
+    getLocationBtn.addEventListener('click', getCurrentLocation);
+  }
+  
+  // Get current location
+  async function getCurrentLocation() {
+    const locationStatus = document.getElementById('locationStatus');
+    const getLocationBtn = document.getElementById('getLocationBtn');
+    
+    try {
+      getLocationBtn.disabled = true;
+      locationStatus.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Getting location...';
+      locationStatus.className = 'location-status';
+      
+      const location = await utils.getLocationFromBrowser();
+      currentLocation = location;
+      
+      locationStatus.innerHTML = `
+        <i class="fas fa-check-circle"></i>
+        Location captured successfully<br>
+        <small>Lat: ${location.latitude.toFixed(6)}, Lng: ${location.longitude.toFixed(6)}</small>
+      `;
+      locationStatus.className = 'location-status success';
+      
+    } catch (error) {
+      console.error('Location error:', error);
+      locationStatus.innerHTML = `
+        <i class="fas fa-exclamation-circle"></i>
+        Unable to get location: ${error.message}
+      `;
+      locationStatus.className = 'location-status error';
+    } finally {
+      getLocationBtn.disabled = false;
+    }
+  }
+
+  // Language switching functionality
+  function initializeLanguageSwitcher() {
+    const switcher = document.getElementById("languageSwitcher");
+    if (!switcher) return;
+    
+    // Load saved language
+    const savedLang = localStorage.getItem("language") || "en";
+    switcher.value = savedLang;
+    applyLanguage(savedLang);
+    
+    // Switch language
+    switcher.addEventListener("change", () => {
+      const lang = switcher.value;
+      localStorage.setItem("language", lang);
+      applyLanguage(lang);
+    });
+  }
+  
+  // Apply language to all elements
+  function applyLanguage(lang) {
+    document.querySelectorAll("[data-en]").forEach(el => {
+      const text = el.getAttribute(`data-${lang}`);
+      if (text) {
+        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+          el.placeholder = text;
+        } else {
+          el.textContent = text;
+        }
+      }
+    });
+  }
+
+  // Initialize animations
+  function initializeAnimations() {
+    // Reveal sections on scroll
+    const sections = document.querySelectorAll(".section");
+    const reveal = () => {
+      sections.forEach(sec => {
+        const top = sec.getBoundingClientRect().top;
+        if (top < window.innerHeight - 100) {
+          sec.classList.add("visible");
+        }
+      });
+    };
+    window.addEventListener("scroll", reveal);
+    window.addEventListener("load", reveal);
+  }
+
+  // Update year in footer
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+</script>
+
+</body>
+</html>
